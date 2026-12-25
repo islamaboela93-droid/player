@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>لاعي فيديو — بدون إعلانات</title>
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--line:#242c37;--txt:#e8edf3;--dim:#8b98a9;--acc:#2ea8ff}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",Arial,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+h1{font-size:20px;margin:0;font-weight:700}
+.sub{color:var(--dim);font-size:12.5px;margin:0}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+video{display:block;width:100%;height:100%;background:#000}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--dim);font-size:13.5px;padding:20px;pointer-events:none}
+.bar{position:absolute;inset-inline:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,0));opacity:1;transition:opacity .18s}
+.stage.hidebar .bar{opacity:0}
+.stage.hidebar{cursor:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ico{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.09);flex:0 0 auto}
+.ico:active{background:rgba(255,255,255,.2)}
+.ico svg{width:18px;height:18px;fill:currentColor}
+.time{font-size:11.5px;color:#cfd8e3;font-variant-numeric:tabular-nums;flex:0 0 auto;direction:ltr}
+.seek{flex:1 1 auto;min-width:60px;height:26px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.seek::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:rgba(255,255,255,.3)}
+.seek::-moz-range-track{height:4px;border-radius:3px;background:rgba(255,255,255,.3)}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;margin-top:-4.5px}
+.seek::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff}
+form.loader{display:flex;gap:8px;margin:12px 0 8px}
+#url{flex:1 1 auto;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px 12px;font-size:14px;direction:ltr;text-align:left}
+#url:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.go{background:var(--acc);color:#04121f;font-weight:700;border-radius:12px;padding:0 18px;font-size:14.5px}
+.go:active{filter:brightness(.92)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13.5px;cursor:pointer}
+.btn:active{background:#1d2430}
+.btn svg{width:16px;height:16px;fill:currentColor;opacity:.85}
+.samples{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.samples span{color:var(--dim);font-size:12.5px}
+.samples button{background:#1b2430;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:12.5px}
+.samples button:active{background:#22303f}
+.msg{margin:12px 0 0;font-size:13px;color:#ffb4a8;min-height:1.2em}
+.msg.ok{color:#8fe3a8}
+.hint{margin:16px 0 0;color:var(--dim);font-size:11.5px;line-height:1.7}
+.noads{display:inline-block;background:rgba(46,168,255,.12);color:#7cc7ff;border:1px solid rgba(46,168,255,.3);border-radius:999px;padding:2px 9px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>لاعي فيديو</h1>
+  <span class="noads">٠ إعلانات</span>
+  <p class="sub">من غير إعلانات، من غير تتبّع، من غير تسجيل.</p>
+</header>
+
+<div class="stage" id="stage">
+  <video id="v" playsinline preload="metadata"></video>
+  <div class="empty" id="empty">ألصق لينك فيديو تحت، أو اختار ملف من جهازك</div>
+  <div class="bar" id="bar">
+    <button class="ico" id="play" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+    <span class="time" id="tcur">0:00</span>
+    <input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" dir="ltr" aria-label="التقديم">
+    <span class="time" id="tdur">0:00</span>
+    <button class="ico" id="mute" aria-label="الصوت"><svg viewBox="0 0 24 24"><path id="volIcon" d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+    <button class="ico" id="fs" aria-label="شاشة كاملة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3H4zm16 0h-2V6h-3V4h5v5zM4 15h2v3h3v2H4v-5zm16 0v5h-5v-2h3v-3h2z"/></svg></button>
+  </div>
+</div>
+
+<form class="loader" id="loadForm">
+  <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/video.mp4">
+  <button class="go" type="submit">شغّل</button>
+</form>
+
+<div class="row">
+  <label class="btn"><svg viewBox="0 0 24 24"><path d="M12 3l4 4h-3v6h-2V7H8l4-4zM5 14h2v4h10v-4h2v6H5v-6z"/></svg>افتح فيديو من جهازك<input id="file" type="file" accept="video/*,.mp4,.m4v,.webm,.mkv,.mov,.m3u8" hidden></label>
+</div>
+
+<div class="samples">
+  <span>عيّنات للتجربة:</span>
+  <button type="button" data-src="https://media.w3.org/2010/05/sintel/trailer.mp4">عيّنة ١ (MP4)</button>
+  <button type="button" data-src="https://media.w3.org/2010/05/video/movie_300.mp4">عيّنة ٢ (MP4)</button>
+  <button type="button" data-src="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">بث مباشر (HLS)</button>
+</div>
+
+<p class="msg" id="msg" role="status"></p>
+
+<p class="hint">اللاعي بيشغّل ملفات الفيديو المباشرة (MP4 / WebM) وروابط البث (m3u8). لينك صفحة موقع أو لينك محمي مش ملف فيديو، فمش هيشتغل. مفيش أي حاجة بتتسجل أو بتتبعت لأي مكان.</p>
+</div>
+
+<script>
+(function(){
+  var v=document.getElementById('v'),stage=document.getElementById('stage'),empty=document.getElementById('empty'),
+      msg=document.getElementById('msg'),seek=document.getElementById('seek'),tcur=document.getElementById('tcur'),
+      tdur=document.getElementById('tdur'),playBtn=document.getElementById('play'),playIcon=document.getElementById('playIcon'),
+      muteBtn=document.getElementById('mute'),volIcon=document.getElementById('volIcon'),fsBtn=document.getElementById('fs'),
+      urlIn=document.getElementById('url'),fileIn=document.getElementById('file'),form=document.getElementById('loadForm');
+  var hls=null,blobUrl=null,hideT=null;
+  var PLAY='M8 5v14l11-7z',PAUSE='M6 5h4v14H6zm8 0h4v14h-4z';
+  var VOL='M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z',
+      MUTED='M3 10v4h4l5 4V6L7 10H3zm13 1.6l2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1-2.1-2.1 1.4-1.4z';
+
+  function say(t,ok){msg.textContent=t||'';msg.className='msg'+(ok?' ok':'');}
+  function fmt(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60);return m+':'+('0'+(s%60)).slice(-2);}
+  function reset(){
+    if(hls){try{hls.destroy();}catch(e){}hls=null;}
+    if(blobUrl){try{URL.revokeObjectURL(blobUrl);}catch(e){}blobUrl=null;}
+    v.removeAttribute('src');v.load();
+  }
+  function ready(){empty.style.display='none';}
+
+  function playHls(src){
+    var native=v.canPlayType('application/vnd.apple.mpegurl');
+    if(native){v.src=src;v.play().catch(function(){});return;}
+    if(window.Hls&&window.Hls.isSupported()){
+      hls=new window.Hls({maxBufferLength:20});
+      hls.loadSource(src);hls.attachMedia(v);
+      hls.on(window.Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){});});
+      hls.on(window.Hls.Events.ERROR,function(e,d){
+        if(d&&d.fatal){say('مش قادر أشغّل البث ده. اتأكد إن اللينك m3u8 شغّال ومفتوح للتشغيل من مواقع تانية.');}
+      });
+      return;
+    }
+    say('المتصفح ده مش بيدعم البث HLS.');
+  }
+
+  function load(src,label){
+    reset();ready();say('');
+    var isHls=/\.m3u8(\?|#|$)/i.test(src)||/^data:application\/(vnd\.apple\.mpegurl|x-mpegurl)/i.test(src);
+    if(isHls){
+      if(window.Hls||v.canPlayType('application/vnd.apple.mpegurl')){playHls(src);}
+      else{loadHlsLib(function(){playHls(src);});}
+    }else{
+      v.src=src;
+      v.play().catch(function(){say('دوس على زرار التشغيل لو الصوت أو الفيديو مبدأش لوحده.','ok');});
+    }
+    if(label){say('بيشغّل: '+label,'ok');}
+  }
+
+  function loadHlsLib(cb){
+    if(window.Hls)return cb();
+    say('بحمّل مشغّل البث…','ok');
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';
+    s.onload=function(){cb();};
+    s.onerror=function(){say('مش قادر أحمّل مشغّل البث. جرّب لينك MP4 مباشر.');};
+    document.head.appendChild(s);
+  }
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var u=urlIn.value.trim();
+    if(!u){say('حطّ لينك الأول.');return;}
+    if(!/^https?:\/\//i.test(u)&&!/^blob:/i.test(u)){say('اللينك لازم يبدأ بـ http أو https.');return;}
+    load(u,'');
+  });
+
+  fileIn.addEventListener('change',function(){
+    var f=fileIn.files&&fileIn.files[0];if(!f)return;
+    reset();ready();say('');
+    blobUrl=URL.createObjectURL(f);
+    var name=f.name||'';
+    if(/\.m3u8$/i.test(name)){loadHlsLib(function(){playHls(blobUrl);});}
+    else{v.src=blobUrl;v.play().catch(function(){});}
+    say('بيشغّل من جهازك: '+name,'ok');
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.samples button'),function(b){
+    b.addEventListener('click',function(){urlIn.value=b.getAttribute('data-src');load(b.getAttribute('data-src'),b.textContent);});
+  });
+
+  playBtn.addEventListener('click',function(){if(v.paused){v.play().catch(function(){});}else{v.pause();}});
+  v.addEventListener('play',function(){playIcon.setAttribute('d',PAUSE);});
+  v.addEventListener('pause',function(){playIcon.setAttribute('d',PLAY);});
+  v.addEventListener('loadedmetadata',function(){tdur.textContent=fmt(v.duration);});
+  v.addEventListener('timeupdate',function(){
+    tcur.textContent=fmt(v.currentTime);
+    if(v.duration&&isFinite(v.duration)){seek.value=Math.round(v.currentTime/v.duration*1000);}
+  });
+  v.addEventListener('ended',function(){playIcon.setAttribute('d',PLAY);});
+  v.addEventListener('error',function(){
+    say('مش قادر أشغّل اللينك ده. غالباً مش ملف فيديو مباشر (صفحة موقع، أو لينك محمي، أو صيغة مش مدعومة).');
+  });
+  seek.addEventListener('input',function(){if(v.duration&&isFinite(v.duration)){v.currentTime=v.duration*seek.value/1000;}});
+  muteBtn.addEventListener('click',function(){v.muted=!v.muted;volIcon.setAttribute('d',v.muted?MUTED:VOL);});
+  fsBtn.addEventListener('click',function(){
+    var d=document;
+    if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}
+    else if(stage.requestFullscreen){stage.requestFullscreen().catch(function(){});}
+    else if(stage.webkitRequestFullscreen){stage.webkitRequestFullscreen();}
+    else if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();}
+    else{say('المتصفح ده مش بيدعم الشاشة الكاملة.');}
+  });
+  v.addEventListener('click',function(){if(v.paused){v.play().catch(function(){});}else{v.pause();}});
+  stage.addEventListener('mousemove',function(){
+    stage.classList.remove('hidebar');clearTimeout(hideT);
+    hideT=setTimeout(function(){if(!v.paused)stage.classList.add('hidebar');},2600);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.code==='Space'){e.preventDefault();if(v.paused){v.play().catch(function(){});}else{v.pause();}}
+  });
+})();
+</script>
+</body>
+</html>
